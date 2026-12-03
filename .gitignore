@@ -4,3 +4,4 @@ causaltrace
 *.txt
 compile_commands.json
 .clangd
+logs/
