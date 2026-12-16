@@ -130,6 +130,7 @@ int handle_enter_openat(struct trace_event_raw_sys_enter* ctx) {
 	}
 
 	__u64 pid_tgid = bpf_get_current_pid_tgid();
+	struct task_struct* task = bpf_get_current_task_btf();
 
 	e->pid = pid_tgid >> 32;
 	e->tid = (__u32)pid_tgid;
@@ -137,6 +138,7 @@ int handle_enter_openat(struct trace_event_raw_sys_enter* ctx) {
 	e->dfd = (__s32)ctx->args[0];
 	e->flags = (unsigned int)ctx->args[2];
 	e->mode = (unsigned int)ctx->args[3];
+	e->start_time_ns = BPF_CORE_READ(task, start_time);
 	e->timestamp_ns = bpf_ktime_get_ns();
 
 	const char* filename = (const char*)ctx->args[1];
@@ -161,11 +163,13 @@ int handle_exit_openat(struct trace_event_raw_sys_exit* ctx) {
 	}
 
 	__u64 pid_tgid = bpf_get_current_pid_tgid();
+	struct task_struct* task = bpf_get_current_task_btf();
 
 	e->pid = pid_tgid >> 32;
 	e->tid = (__u32)pid_tgid;
 	e->type = OPENAT_EXIT;
 	e->open_return = ctx->ret;
+	e->start_time_ns = BPF_CORE_READ(task, start_time);
 	e->timestamp_ns = bpf_ktime_get_ns();
 
 	bpf_ringbuf_submit(e, 0);
