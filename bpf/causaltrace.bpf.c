@@ -50,6 +50,8 @@ int BPF_PROG(obs_execs, struct task_struct* p, pid_t old_pid, struct linux_binpr
 		return 0;
 	}
 
+	__builtin_memset(e, 0, sizeof(*e));
+
 	e->pid = BPF_CORE_READ(p, tgid);
 	e->tid = BPF_CORE_READ(p, pid);
 	e->ppid = BPF_CORE_READ(p, real_parent, tgid);
@@ -79,6 +81,9 @@ int BPF_PROG(obs_forks, struct task_struct* p, struct task_struct* c) {
 		count_drop(type);
 		return 0;
 	}
+
+	__builtin_memset(e, 0, sizeof(*e));
+
 	e->pid = pid;
 	e->tid = tid;
 	e->ppid = BPF_CORE_READ(p, tgid);
@@ -104,6 +109,8 @@ int BPF_PROG(obs_exits, struct task_struct* p) {
 		return 0;
 	}
 
+	__builtin_memset(e, 0, sizeof(*e));
+
 	e->pid = BPF_CORE_READ(p, tgid);
 	e->tid = BPF_CORE_READ(p, pid);
 	e->ppid = BPF_CORE_READ(p, real_parent, tgid);
@@ -128,6 +135,8 @@ int handle_enter_openat(struct trace_event_raw_sys_enter* ctx) {
 		count_drop(OPENAT_ENTER);
 		return 0;
 	}
+
+	__builtin_memset(e, 0, sizeof(*e));
 
 	__u64 pid_tgid = bpf_get_current_pid_tgid();
 	struct task_struct* task = bpf_get_current_task_btf();
@@ -161,6 +170,8 @@ int handle_exit_openat(struct trace_event_raw_sys_exit* ctx) {
 		count_drop(OPENAT_EXIT);
 		return 0;
 	}
+
+	__builtin_memset(e, 0, sizeof(*e));
 
 	__u64 pid_tgid = bpf_get_current_pid_tgid();
 	struct task_struct* task = bpf_get_current_task_btf();
