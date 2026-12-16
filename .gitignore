@@ -2,6 +2,7 @@ bin/
 vmlinux.h
 causaltrace
 *.txt
+*.log
 compile_commands.json
 .clangd
 logs/
