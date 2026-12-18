@@ -108,6 +108,11 @@ typedef struct {
 	unsigned long mode;
 } sys_enter_openat_ctx;
 
+extern const char* const program_names[PROGRAM_COUNT];
+
+static void handle_process_event(Agent* agent, struct event* e);
+static void handle_openat_event(Agent* agent, struct event* e);
+
 void agent_destroy(Agent* agent);
 int agent_attach(Agent* agent);
 int agent_init(Agent* agent);

@@ -22,14 +22,6 @@
 #include "output.h"
 #include "signals.h"
 
-static const char* const program_names[PROGRAM_COUNT] = {
-    [PROGRAM_EXEC] = "obs_execs",
-    [PROGRAM_FORK] = "obs_forks",
-    [PROGRAM_EXIT] = "obs_exits",
-    [PROGRAM_ENTER_OPENAT] = "handle_enter_openat",
-    [PROGRAM_EXIT_OPENAT] = "handle_exit_openat",
-};
-
 int callback(void* ctx, void* data, size_t size) {
 	if (size < sizeof(struct event))
 		return 0;
